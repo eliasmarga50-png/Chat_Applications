@@ -49,6 +49,46 @@ const userSchema = new Schema(
       maxlength: 2048
     },
 
+    avatarStoredName: {
+      type: String,
+      select: false
+    },
+
+    avatarMimeType: {
+      type: String,
+      select: false
+    },
+
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'Bio must be at most 500 characters'],
+      default: ''
+    },
+
+    skills: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: (arr) => Array.isArray(arr) && arr.length <= 20,
+        message: 'You can add at most 20 skills'
+      }
+    },
+
+    githubUrl: {
+      type: String,
+      trim: true,
+      maxlength: [2048, 'GitHub URL is too long'],
+      default: ''
+    },
+
+    portfolioUrl: {
+      type: String,
+      trim: true,
+      maxlength: [2048, 'Portfolio URL is too long'],
+      default: ''
+    },
+
     role: {
       type: String,
       enum: ['member', 'moderator', 'admin'],
@@ -70,6 +110,8 @@ userSchema.index({ email: 1 }, { unique: true });
 userSchema.set('toJSON', {
   transform(_doc, ret) {
     delete ret.passwordHash;
+    delete ret.avatarStoredName;
+    delete ret.avatarMimeType;
     delete ret.__v;
     return ret;
   },
