@@ -8,6 +8,7 @@ import healthRoutes from './routes/health.routes.js';
 import roomsRoutes from './routes/rooms.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import uploadsRoutes from './routes/uploads.routes.js';
+import usersRoutes, { avatarRoutes } from './routes/users.routes.js';
 import executeRoutes from './routes/execute.routes.js';
 
 import { notFound } from './middleware/notFound.js';
@@ -51,11 +52,13 @@ export function createApp() {
 
   // Raw uploads must be mounted before express.json().
   app.use('/api/uploads', uploadsRoutes);
+  app.use('/api/users', avatarRoutes);
 
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/users', usersRoutes);
   app.use('/api/rooms', roomsRoutes);
   app.use('/api/execute', executeRoutes);
 
