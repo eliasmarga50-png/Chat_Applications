@@ -34,7 +34,7 @@ export async function requireAuth(req, res, next) {
   }
 
   const user = await User.findById(payload.sub)
-    .select('username displayName role')
+    .select('username displayName avatarUrl role')
     .lean();
 
   if (!user) throw new AppError('Invalid token', 401, 'INVALID_TOKEN');
@@ -44,6 +44,7 @@ export async function requireAuth(req, res, next) {
     id: String(user._id),
     username: user.username,
     displayName: user.displayName ?? user.username,
+    avatarUrl: user.avatarUrl ?? '',
     role: user.role,
   };
   return next();

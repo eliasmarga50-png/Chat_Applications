@@ -94,7 +94,7 @@ export async function getRecentMessages({
       _id: -1,
     })
     .limit(safeLimit)
-    .populate('sender', 'username displayName')
+    .populate('sender', 'username displayName avatarUrl')
     .lean();
 
   return messages.reverse();

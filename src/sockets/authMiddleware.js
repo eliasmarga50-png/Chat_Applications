@@ -48,7 +48,7 @@ export async function authenticate(socket, next) {
 
     // Layer 2: a valid signature only proves WE issued this token at some point.
     // The account may have been deleted since, so cross-check MongoDB.
-    const user = await User.findById(payload.sub).select('username displayName role').lean();
+    const user = await User.findById(payload.sub).select('username displayName avatarUrl role').lean();
     if (!user) return next(reject('Invalid token', 'INVALID_TOKEN')); // same message: don't reveal why
 
     // Attach a public projection, not the raw document: Step 3 broadcasts this
@@ -57,6 +57,7 @@ export async function authenticate(socket, next) {
       id: String(user._id),
       username: user.username,
       displayName: user.displayName ?? user.username,
+      avatarUrl: user.avatarUrl ?? '',
       role: user.role,
     };
     socket.data.tokenExp = payload.exp; // seconds since epoch
