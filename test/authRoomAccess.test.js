@@ -130,13 +130,14 @@ test('requireAuth attaches the database user to the request', async () => {
   });
 
   assert.equal(nextCalled, true);
-  assert.equal(selectedFields, 'username displayName role');
+  assert.equal(selectedFields, 'username displayName avatarUrl role');
 
   assert.deepEqual(req.user, {
     _id: USER_ID,
     id: USER_ID,
     username: 'developer',
     displayName: 'Developer',
+    avatarUrl: '',
     role: 'member',
   });
 });
