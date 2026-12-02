@@ -1,4 +1,3 @@
-
 const required = ['MONGODB_URI', 'JWT_SECRET'];
 for (const key of required) {
   if (!process.env[key]) {
@@ -25,6 +24,11 @@ function intFromEnv(name, fallback, { min, max }) {
 export const env = Object.freeze({
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: intFromEnv('PORT', 4000, { min: 1, max: 65535 }),
+  // Number of reverse proxies in front of this app (0 = none). Express (req.ip)
+  // and Socket.IO (see utils/clientIp.js) both read the client IP from
+  // X-Forwarded-For using this hop count. Never use `true`: it trusts every hop,
+  // so any client can spoof its IP and dodge the rate limiters.
+  TRUST_PROXY: intFromEnv('TRUST_PROXY', 0, { min: 0, max: 10 }),
   MONGODB_URI: process.env.MONGODB_URI,
   REDIS_URL: process.env.REDIS_URL ?? '',
   REQUIRE_REDIS_ADAPTER: process.env.REQUIRE_REDIS_ADAPTER === 'true',
