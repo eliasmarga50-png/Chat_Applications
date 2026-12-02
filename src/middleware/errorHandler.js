@@ -7,7 +7,7 @@ function normalize(err) {
   }
   // Mongoose: bad ObjectId, e.g. /api/users/not-an-id
   if (err.name === 'CastError') {
-    return { statusCode: 400, code: 'INVALID_ID', message: `Invalid ${err.path}: ${err.value}` };
+    return { statusCode: 400, code: 'INVALID_ID', message: `Invalid ${err.path}` }; // never echo err.value: it is attacker-controlled input
   }
   // Mongoose: schema validation failed
   if (err.name === 'ValidationError') {
