@@ -1,16 +1,16 @@
-
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { writeFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import test, { after } from "node:test";
+import test, { before, after } from "node:test";
 
 import { createApp } from "../src/app.js";
 import { User } from "../src/models/index.js";
 import { Upload } from "../src/models/upload.js";
 import { initializeStorage, UPLOAD_DIR } from "../src/config/storage.js";
 import { signAccessToken } from "../src/utils/tokens.js";
+import { initializeRedis, closeRedis } from "../src/config/redis.js";
 
 const USER_ID = "64b000000000000000000001";
 
@@ -32,6 +32,21 @@ function mockAuthenticatedUser() {
     }),
   });
 }
+
+// createApp() mounts Redis-backed rate limiters on these routes, so this file
+// needs a reachable Redis (REDIS_URL). Fail fast instead of retrying forever.
+before(async () => {
+  const giveUp = setTimeout(() => {
+    console.error('Redis is not reachable at REDIS_URL: start Redis to run this test file.');
+    process.exit(1);
+  }, 5000);
+  try {
+    if (!(await initializeRedis())) throw new Error('REDIS_URL is not set');
+  } finally {
+    clearTimeout(giveUp);
+  }
+});
+after(() => closeRedis());
 
 async function startTestServer() {
   const server = createServer(createApp());
