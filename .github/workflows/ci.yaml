@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # `npm test` runs `node --env-file=.env`, and .env is (rightly) git-ignored,
+      # so CI builds one that points at the service containers above.
+      - name: Create .env for tests
+        run: |
+          {
+            echo "NODE_ENV=test"
+            echo "PORT=4000"
+            echo "MONGODB_URI=mongodb://127.0.0.1:27017/devchat_test"
+            echo "JWT_SECRET=ci-only-secret-not-used-anywhere-else-0123456789"
+            echo "REDIS_URL=redis://127.0.0.1:6379"
+            echo "REDIS_TEST_URL=redis://127.0.0.1:6379"
+            echo "REQUIRE_REDIS_ADAPTER=true"
+            echo "TRUST_PROXY=0"
+          } > .env
+
+      - run: npm test
