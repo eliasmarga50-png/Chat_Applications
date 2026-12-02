@@ -1,5 +1,4 @@
-
-import test from 'node:test';
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { PassThrough } from 'node:stream';
 import { readFile, rm } from 'node:fs/promises';
@@ -8,6 +7,22 @@ import path from 'node:path';
 import { Upload } from '../src/models/upload.js';
 import { initializeStorage, UPLOAD_DIR } from '../src/config/storage.js';
 import { streamUpload, assertUploadFileExists } from '../src/services/upload.service.js';
+import { initializeRedis, closeRedis } from '../src/config/redis.js';
+
+// createApp() mounts Redis-backed rate limiters on these routes, so this file
+// needs a reachable Redis (REDIS_URL). Fail fast instead of retrying forever.
+before(async () => {
+  const giveUp = setTimeout(() => {
+    console.error('Redis is not reachable at REDIS_URL: start Redis to run this test file.');
+    process.exit(1);
+  }, 5000);
+  try {
+    if (!(await initializeRedis())) throw new Error('REDIS_URL is not set');
+  } finally {
+    clearTimeout(giveUp);
+  }
+});
+after(() => closeRedis());
 
 async function runRawUpload(mimeType, filename, contents) {
   await initializeStorage();
