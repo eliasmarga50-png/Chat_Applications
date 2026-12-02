@@ -13,6 +13,7 @@
     "test:redis": "node --env-file=.env --test test/realtimeRedis.integration.test.js",
     "test:rate-limit": "node --env-file=.env --test test/sharedRateLimit.test.js",
     "seed": "node --env-file=.env scripts/seed.js",
+    "db:sync-indexes": "node --env-file=.env scripts/sync-indexes.js",
     "verify:models": "node --env-file=.env scripts/verify-models.js",
     "verify:socket": "node --env-file=.env scripts/verify-socket.js",
     "verify:re": "node --env-file=.env scripts/verify-re.js",
@@ -41,6 +42,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.0",
     "morgan": "^1.12.1",
+    "proxy-addr": "^2.0.7",
     "redis": "^4.7.0",
     "sanitize-html": "^2.18.1",
     "socket.io": "^4.8.4"
